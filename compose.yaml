@@ -10,32 +10,15 @@ volumes:
   huntarr:
     external: true
     name: huntarr
-  kapowarr:
-    external: true
-    name: kapowarr
-  komga:
-    external: true
-    name: komga
   cleanuparr:
     external: true
     name: cleanuparr
   boxarr:
     external: true
     name: boxarr
-  backrest:
-    external: true
-    name: backrest
   qui:
     name: qui
     external: true
-  romm:
-    name: romm
-    external: true
-  romm-db:
-    name: romm-db
-    external: true
-  romm-redis:
-    name: romm-redis
   audio-config:
     name: audio-config
     external: true
@@ -231,17 +214,6 @@ services:
       LISTEN: 45876
       KEY: ${BESZEL}
 
-  kapowarr:
-    container_name: kapowarr
-    image: mrcas/kapowarr:v1.3.2
-    restart: unless-stopped
-    volumes:
-      - "kapowarr:/app/db"
-      - "/mnt/ugreen/media/downloads:/app/temp_downloads"
-      - "/mnt/ugreen/media/comics:/comics-1"
-    ports:
-      - 5656:5656
-
   cleanuparr:
     image: ghcr.io/cleanuparr/cleanuparr:2.11.1
     container_name: cleanuparr
@@ -269,76 +241,6 @@ services:
     environment:
       - TZ=${TZ}
 
-  # Backup service for Docker volumes using Backrest
-  backrest:
-    image: garethgeorge/backrest:v1.14
-    container_name: backrest
-    hostname: backrest
-    restart: unless-stopped
-    volumes:
-      - ./backrest/data:/data
-      - backrest:/config
-      - ./backrest/cache:/cache
-      - ./backrest/tmp:/tmp
-      # - backrest/rclone:/root/.config/rclone # Mount for rclone config (needed when using rclone remotes)
-      - /var/lib/docker/volumes:/userdata  # Mount local paths to backup
-      # - /path/to/local/repos:/repos     # Mount local repos (optional for remote storage)
-    environment:
-      - BACKREST_DATA=/data
-      - BACKREST_CONFIG=/config/config.json
-      - XDG_CACHE_HOME=/cache
-      - TMPDIR=/tmp
-      - TZ=America/Los_Angeles
-    ports:
-      - "9898:9898"
-    
-  romm:
-    image: rommapp/romm:5.4.1
-    container_name: romm
-    restart: unless-stopped
-    environment:
-      - DB_HOST=romm-db
-      - DB_NAME=romm # Should match MARIADB_DATABASE in mariadb
-      - DB_USER=romm-user # Should match MARIADB_USER in mariadb
-      - DB_PASSWD=${ROMM_DB} # Should match MARIADB_PASSWORD in mariadb
-      - ROMM_AUTH_SECRET_KEY=${ROMM_KEY} # Generate a key with `openssl rand -hex 32`
-      - SCREENSCRAPER_USER=rayishu # These are the recommended metadata providers
-      - SCREENSCRAPER_PASSWORD=${SCREENSCRAPER} # https://docs.romm.app/latest/Getting-Started/Metadata-Providers/#screenscraper
-      #- RETROACHIEVEMENTS_API_KEY= # https://docs.romm.app/latest/Getting-Started/Metadata-Providers/#retroachievements
-      #- STEAMGRIDDB_API_KEY= # https://docs.romm.app/latest/Getting-Started/Metadata-Providers/#steamgriddb
-      #- HASHEOUS_API_ENABLED=true # https://docs.romm.app/latest/Getting-Started/Metadata-Providers/#hasheous
-    volumes:
-      - romm:/romm/resources # Resources fetched from IGDB (covers, screenshots, etc.)
-      - romm-redis:/redis-data # Cached data for background tasks
-      - /mnt/ugreen/media/games:/romm/library # Your game library. Check https://docs.romm.app/latest/Getting-Started/Folder-Structure/ for more details.
-      - /mnt/ugreen/media/games/assets:/romm/assets # Uploaded saves, states, etc.
-      - /mnt/ugreen/media/games/config:/romm/config # (Optional) Path where config.yml is stored
-    ports:
-      - 8340:8080
-    depends_on:
-      romm-db:
-        condition: service_healthy
-        restart: true
-
-  romm-db:
-    image: mariadb:latest
-    container_name: romm-db
-    restart: unless-stopped
-    environment:
-      - MARIADB_ROOT_PASSWORD=${ROMM_DB} # Use a unique, secure password
-      - MARIADB_DATABASE=romm
-      - MARIADB_USER=romm-user
-      - MARIADB_PASSWORD=${ROMM_DB}
-    volumes:
-      - romm-db:/var/lib/mysql
-    healthcheck:
-      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
-      start_period: 30s
-      start_interval: 10s
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   audiobookshelf:
     image: ghcr.io/advplyr/audiobookshelf:2.38.0
     restart: unless-stopped
@@ -353,6 +255,7 @@ services:
       - audio-metadata:/metadata
     environment:
       - TZ=${TZ}
+  
   # Books: Chaptarr grabs/imports ebooks + audiobooks, BookOrbit serves them.
   # Both mount the same host folders and run as the same PUID/PGID, so files
   # Chaptarr imports show up in BookOrbit on its next library scan.
