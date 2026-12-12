@@ -92,7 +92,7 @@ services:
     restart: unless-stopped
 
   qui:
-    image: ghcr.io/autobrr/qui:v1.37.0
+    image: ghcr.io/autobrr/qui:v1.38.0
     container_name: qui
     restart: unless-stopped
     ports:
