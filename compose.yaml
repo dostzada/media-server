@@ -4,9 +4,6 @@ volumes:
   profilarr:
     external: true
     name: profilarr
-  bazarr-config:
-    external: true
-    name: bazarr-config
   huntarr:
     external: true
     name: huntarr
@@ -180,22 +177,6 @@ services:
     environment:
         - TZ=${TZ}
     restart: unless-stopped
-  
-  bazarr:
-    container_name: bazarr
-    image: ghcr.io/hotio/bazarr:release-1.5.2
-    restart: unless-stopped
-    ports:
-      - "6767:6767"
-    environment:
-      - PUID=${PUID}
-      - PGID=${PGID}
-      - UMASK=002
-      - TZ=${TZ}
-      - WEBUI_PORTS=6767/tcp,6767/udp
-    volumes:
-      - bazarr-config:/config
-      - /mnt/ugreen/media/bazarr:/data
 
   cloudflarebypassforscraping:
     image: ghcr.io/sarperavci/cloudflarebypassforscraping:latest
