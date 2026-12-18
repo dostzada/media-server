@@ -31,7 +31,7 @@ volumes:
 services:
   # Torrent Clients
   pia:
-    image: qmcgaw/gluetun:v3.41.3
+    image: qmcgaw/gluetun:3.41.4-rc2
     container_name: pia
     # init: true
     cap_add:
@@ -89,7 +89,7 @@ services:
     restart: unless-stopped
 
   qui:
-    image: ghcr.io/autobrr/qui:v1.38.0
+    image: ghcr.io/autobrr/qui:v1.39.0
     container_name: qui
     restart: unless-stopped
     ports:
@@ -241,7 +241,7 @@ services:
   # Both mount the same host folders and run as the same PUID/PGID, so files
   # Chaptarr imports show up in BookOrbit on its next library scan.
   chaptarr:
-    image: chaptarr/chaptarr:0.9.1001
+    image: chaptarr/chaptarr:0.9.1002
     container_name: chaptarr
     restart: unless-stopped
     environment:
@@ -259,7 +259,7 @@ services:
       - 8789:8789
 
   bookorbit:
-    image: ghcr.io/bookorbit/bookorbit:3.12.0
+    image: ghcr.io/bookorbit/bookorbit:3.13.0
     container_name: bookorbit
     restart: unless-stopped
     init: true
