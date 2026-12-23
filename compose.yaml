@@ -223,7 +223,7 @@ services:
       - TZ=${TZ}
 
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:3.0.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.1
     restart: unless-stopped
     container_name: audiobookshelf
     ports:
