@@ -196,7 +196,7 @@ services:
       KEY: ${BESZEL}
 
   cleanuparr:
-    image: ghcr.io/cleanuparr/cleanuparr:2.11.3
+    image: ghcr.io/cleanuparr/cleanuparr:2.11.5
     container_name: cleanuparr
     restart: unless-stopped
     ports:
@@ -212,7 +212,7 @@ services:
       - TZ=${TZ}
   
   boxarr:
-    image: ghcr.io/iongpt/boxarr:2.4.0
+    image: ghcr.io/iongpt/boxarr:2.4.1
     container_name: boxarr
     ports:
       - 8888:8888
@@ -223,7 +223,7 @@ services:
       - TZ=${TZ}
 
   audiobookshelf:
-    image: ghcr.io/advplyr/audiobookshelf:2.39.0
+    image: ghcr.io/advplyr/audiobookshelf:3.0.0
     restart: unless-stopped
     container_name: audiobookshelf
     ports:
