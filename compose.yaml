@@ -138,7 +138,7 @@ services:
 
   # Add the Arr Apps
   radarr:
-    image: linuxserver/radarr:7.0.3
+    image: linuxserver/radarr:7.1.2
     container_name: radarr
     environment:
       - PUID=${PUID}
